@@ -1,0 +1,677 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,"><title>Compute Explorer · Single-GPU inference</title>
+<style>
+:root{color-scheme:light;--paper:#f6f5ef;--ink:#192e32;--muted:#526467;--line:#cbd3cb;--green:#146557;--dark:#163e39;--mint:#96d9bd;--gold:#cb8d40;--blue:#657d9a;--rust:#943f28}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.48 Inter,system-ui,sans-serif}a{color:var(--green);text-underline-offset:3px}a:focus-visible,button:focus-visible,summary:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #af6923;outline-offset:3px}
+.wrap{width:min(1230px,94%);margin:auto}header{border-bottom:1px solid var(--line)}header .wrap,footer .wrap,.between{display:flex;align-items:center;justify-content:space-between;gap:14px}.brand{display:flex;align-items:center;gap:11px;font-weight:700;color:var(--ink);text-decoration:none}.mark{display:flex;align-items:center;gap:3px;background:var(--dark);border-radius:6px;padding:8px;height:32px}.mark i{width:3px;background:var(--mint);height:10px}.mark i:nth-child(2){height:18px}.mark i:last-child{height:14px}header .wrap{min-height:65px}header nav{display:flex;gap:22px}header nav a{font-size:.86rem;color:var(--ink)}.intro{padding:34px 0 27px}.intro h1,h2,h3,.hero-number{font-family:'Iowan Old Style','Palatino Linotype',Georgia,serif;font-weight:normal}.intro h1{margin:0 0 5px;font-size:clamp(2.4rem,5vw,4.15rem);line-height:1.1;letter-spacing:-.047em}.intro p{margin:0;color:var(--muted);max-width:66ch}.layout{display:grid;grid-template-columns:minmax(255px,.75fr) minmax(0,1.9fr);gap:24px;align-items:start}.panel,.controls,.hero{border:1px solid var(--line);border-radius:12px;padding:24px;background:#fffefa;min-width:0}.controls{padding:21px}.controls h2,.panel h2,.hero h2{font-size:1.65rem;line-height:1.15;margin:0 0 9px;letter-spacing:-.025em}.controls>section{padding:17px 0;border-bottom:1px solid var(--line)}.controls section:first-of-type{padding-top:0}.controls details{border-bottom:1px solid var(--line);padding:13px 0}.controls details:last-child{border:0}.controls select,.controls input,select,textarea{font:inherit;color:inherit;max-width:100%;border:1px solid #9baba1;border-radius:6px;background:white;padding:8px 10px;min-height:42px}.controls select,.controls input{width:100%}label,.label{display:block;font-size:.9rem;font-weight:650}.field{margin:14px 0 0}.hint,small,.sub{display:block;color:var(--muted);font-size:.83rem;line-height:1.42}.hint{margin-top:4px}.field label{margin-bottom:4px}.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}summary{cursor:pointer;color:var(--green);font-weight:650;padding:4px 0}button{font:inherit;font-weight:600;font-size:.9rem;color:var(--green);border:1px solid var(--line);background:#fffefa;padding:8px 12px;border-radius:6px;cursor:pointer}button:disabled{opacity:.55;cursor:default}.sub{margin:5px 0 10px}.results{display:grid;gap:16px;min-width:0}.hero{background:var(--dark);color:white;border:none;padding:24px 28px}.hero h2{font-size:1.45rem;color:#f8f4e7}.hero .sub,.hero small{color:#c2d4cd}.hero-number{font-size:clamp(2.3rem,5vw,3.7rem);line-height:1.08;font-variant-numeric:lining-nums tabular-nums}.hero-number span{font:500 .94rem system-ui}.hero .track{margin:17px 0 8px;background:#315850}.track{display:flex;overflow:hidden;background:#dce3da;height:14px;border-radius:3px}.track i,.key{display:inline-block}.track i{height:100%}.key{height:10px;width:10px;margin-right:7px;border-radius:2px}.sw-prompt{background:#93d9c0}.sw-decode{background:#e4b36c}.sw-weight{background:#226d5d}.sw-cache{background:#d49342}.sw-activation{background:#657d9a}.sw-reserve{background:#9ba78d}.sw-free{background:#e3e8df}.phase-key{display:flex;flex-wrap:wrap;gap:5px 24px;font-size:.84rem}.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:16px;border-top:1px solid #4b6a60;padding-top:14px}.tiles strong,.readings b{display:block;font-size:1.18rem;font-variant-numeric:tabular-nums}.hero p:last-child{margin-bottom:0}.panel p{margin:7px 0}.panel h3{font-size:1.25rem;margin:15px 0 5px}.panel details{border-top:1px solid var(--line);padding-top:9px;margin-top:13px}.readings{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:12px;margin:14px 0}.memory-list{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:10px;font-size:.86rem}.memory-list span{white-space:nowrap}.alert{border-left:4px solid var(--rust);padding:12px 16px;background:#f9eade;color:#692e1c;border-radius:5px}.chart{width:100%;height:auto;display:block;max-width:650px}.chart text{font-family:system-ui,sans-serif}.compare-bar{height:9px;background:#e6eae4;border-radius:2px;overflow:hidden}.compare-bar i{height:100%;display:block}.bar-label{display:flex;justify-content:space-between;gap:8px;font-size:.85rem;margin:8px 0 4px}.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}.tabs button[aria-pressed=true]{color:white;background:var(--green);border-color:var(--green)}.detail-row{border-top:1px solid var(--line);padding:8px 0;overflow-wrap:anywhere}.control-foot{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 0}.method{margin:24px auto}.method ul{padding-left:22px}.method li{margin-bottom:7px}footer{border-top:1px solid var(--line);color:var(--muted);padding:18px 0}textarea{width:100%;min-height:5rem}table{border-collapse:collapse;font-size:.88rem;width:100%;font-variant-numeric:tabular-nums}th,td{padding:6px;text-align:right;border-bottom:1px solid var(--line)}th:first-child{text-align:left}[hidden]{display:none!important}.skip{position:absolute;left:-9999px}.skip:focus{left:8px;background:white;padding:10px}
+@media(max-width:800px){.layout{grid-template-columns:minmax(215px,.8fr) minmax(0,1.4fr);gap:14px}.panel,.hero,.controls{padding:17px}.tiles{gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}.row{grid-template-columns:1fr}}
+@media(max-width:650px){.wrap{width:calc(100% - 28px)}.intro{padding:22px 0 18px}.layout{display:flex;flex-direction:column}.controls,.results{width:100%}.row{grid-template-columns:repeat(2,minmax(0,1fr))}.controls>section{padding:8px 0}.controls details{padding:7px 0}.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.panel,.hero,.controls{border-radius:8px}.between{flex-wrap:wrap}.brand{font-size:.92rem}header nav{gap:10px}header nav a{font-size:.8rem}.readings{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+#batchSlider{accent-color:var(--green);padding:0;min-height:24px;margin-top:4px}#mobileSummary{display:none}@media(max-width:650px){#mobileSummary{display:block;margin:12px 0 0;padding:8px 10px;border-left:3px solid var(--green);background:#e9f1ea;font-size:.85rem}#mobileSummary a{white-space:nowrap}}
+
+.field-title{display:flex;align-items:center;gap:4px}.field-title label{margin:0}.field-title{margin-bottom:4px}
+.info{font:500 1rem/1 system-ui,sans-serif;padding:3px;min-width:26px;min-height:26px;color:inherit;background:transparent;border:0;border-radius:50%}.info:hover,.info:focus-visible{background:#678c7438}
+dialog{width:min(390px,90vw);padding:22px;color:var(--ink);background:#fffefa;border:1px solid var(--line);border-radius:10px}dialog::backdrop{background:#172e3155}dialog h2{margin:0;font-size:1.65rem}dialog ul{padding-left:20px}dialog li+li{margin-top:8px}
+.tiles>div{display:flex;flex-direction:column;justify-content:space-between;gap:3px}.phase-key{gap:5px 18px}.lesson,.insights{font-size:.88rem;line-height:1.45}.lesson{color:#e3eee8}.insights{border-top:1px solid #527469;margin-top:13px;padding-top:6px;color:#dbe8df}.insights p{margin:.35em 0}.tiles strong{overflow-wrap:anywhere}.inspector>summary,.method>summary{font:600 1rem/1.5 system-ui,sans-serif}.inspector[open]>summary,.method[open]>summary{margin-bottom:12px}.method ul{margin-top:8px}.controls #basics details{border:0;padding-bottom:0}
+@media(min-width:900px) and (min-height:680px){.controls{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;scrollbar-width:thin}}
+@media(max-width:650px){.intro{padding:16px 0}.controls .field{margin-top:9px}.controls h2{font-size:1.35rem}.hero .phase-key{display:grid}.hero .tiles{margin-top:10px}.info{min-height:30px;min-width:30px}.controls .hint{font-size:.8rem}}
+#comparison,#sweep{max-width:100%;overflow-x:auto}.readings b{overflow-wrap:anywhere}
+.capacity-chart{position:relative;padding-bottom:1.5rem}.capacity-chart::before{content:"";position:absolute;left:var(--capacity);right:0;top:0;height:14px;border-left:2px solid var(--ink);border-radius:0 3px 3px 0;background:repeating-linear-gradient(135deg,#943f28 0 4px,#b76648 4px 7px)}.capacity-chart small{position:absolute;top:16px;left:clamp(0px,calc(var(--capacity) - 4em),calc(100% - 8em));width:8em;text-align:center;color:var(--rust)}.pin-actions{align-items:center}.pin-actions a{font-size:.85rem}.license-text{white-space:pre-wrap;font:inherit}
+</style></head><body>
+<a class="skip" href="#result">Skip to results</a><header><div class="wrap"><a class="brand" href="#top"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>Compute Explorer</a><nav aria-label="Page navigation"><a href="#result">Results</a><a href="#method">Method</a></nav></div></header>
+<main class="wrap" id="top"><div class="intro"><h1>Single-GPU inference</h1><p>Choose a chip and a language model. Estimate memory, response time and the cost of generating an answer.</p></div>
+<div class="layout"><aside class="controls" aria-label="Simulation controls"><h2>Your configuration</h2><section id="basics"></section><section><div id="workload"></div><div class="control-foot pin-actions"><button id="pin">Pin for comparison</button><a id="viewComparison" href="#compareTitle" hidden>View comparison</a></div></section><details><summary>Model architecture</summary><div id="architecture"></div></details><details><summary>Precision and efficiencies</summary><div id="precisionSettings"></div></details><details><summary>Power and prices</summary><div id="prices"></div></details><details><summary>Save or replay settings</summary><p class="hint">Copy these settings to repeat the experiment offline.</p><textarea id="scenario" aria-label="Scenario JSON"></textarea><div class="control-foot"><button id="save">Export settings</button><button id="load">Load settings</button></div><small id="saveStatus" role="status"></small></details><div class="control-foot"><button id="reset">Reset configuration</button></div></aside>
+<div id="result" class="results" tabindex="-1"><div id="status" role="status" class="skip"></div><div id="invalid" class="alert" role="alert" hidden></div>
+<section class="hero" id="latency"></section><section class="panel" id="memory"></section>
+<details class="panel inspector" id="performance"><summary>Where the GPU spends time</summary><p class="sub">Compare the time spent moving data with the time spent doing arithmetic for one operation.</p><div id="phaseButtons" class="tabs"><button id="prefill">Reading the prompt</button><button id="decode">Generating the answer · final step</button></div><label for="roofOperation">Operation</label><select id="roofOperation"></select><div id="timings"></div><details id="roofDetails"><summary>Inspect the roofline and equations</summary><div id="roof"></div><div id="roofReading"></div><div id="opDetails"></div></details></details>
+<section class="panel" id="economics"></section><section class="panel"><details id="compareSettings" style="border:0;margin:0;padding:0"><summary id="compareTitle">Compare configurations</summary><div class="control-foot"><button id="swap">Swap with pinned</button></div><div id="comparison"></div><h3>Batch-size experiment</h3><div id="sweep"></div></details></section>
+</div></div>
+<details class="panel method" id="method"><summary>Method and sources</summary><p>Compute Explorer is a mathematical calculator based on <a href="https://jax-ml.github.io/scaling-book/"><em>How to Scale Your Model</em></a>. Its results are estimates for a single GPU. Every request starts together with the same prompt and answer length.</p><details><summary>Calculation assumptions</summary><ul><li>Dense multiplications count a multiply and an add as two operations. Each operation group takes the longer of its arithmetic and transfer times. The groups run in sequence.</li><li>Weights are read once per group per step and shared across the batch. Attention streams shared keys and values. Kernel launches, sampling, conversion costs, queueing and network travel are excluded.</li><li>Activations use two bytes per element. A peak live-buffer estimate and a separate runtime reserve approximate workspace. Fusion, tiling, allocation and quantization metadata can change real memory use.</li><li>The first output comes from the prompt. Generating each later token adds one cached position. Facility energy includes both phases at the assumed average power.</li></ul></details>
+<details><summary>References and measured evidence</summary><p>Read <a href="https://jax-ml.github.io/scaling-book/roofline/">Rooflines</a>, <a href="https://jax-ml.github.io/scaling-book/transformers/">Transformer accounting</a>, <a href="https://jax-ml.github.io/scaling-book/inference/">Inference</a> and <a href="https://jax-ml.github.io/scaling-book/applied-inference/">Serving LLaMA</a> in <em>How to Scale Your Model</em>. Kernel assumptions draw on <a href="https://mlc.ai/modern-gpu-programming-for-mlsys/">Modern GPU Programming for ML Systems</a>.</p><p>Compare twelve published inter-token measurements with the historical fixed efficiency assumptions. These comparisons cover batch one and do not validate full-request latency or energy.</p><label for="bench">Published workload</label><select id="bench"></select><p id="benchReading"></p><a href="https://docs.nvidia.com/nim/benchmarking/llm/1.0.0/performance">NVIDIA NIM benchmark tables</a></details><details><summary>MIT license</summary><pre class="license-text">MIT License
+
+Copyright (c) 2026 Vivek Dhandha
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+</pre></details></details></main>
+<dialog id="helpDialog" aria-labelledby="helpTitle"><h2 id="helpTitle"></h2><ul id="helpItems"></ul><form method="dialog"><button autofocus>Close</button></form></dialog>
+<footer><div class="wrap"><span><b>Compute Explorer</b> · An independent personal project by Vivek Dhandha.<br>Estimates from public chip specifications and published formulas. For learning and practice.</span><!-- Source link goes here when available. --><a href="#top">Back to controls ↑</a></div></footer>
+<script>
+/* Compute Explorer — uncalibrated analytical estimates. Decimal SI units. */
+const HW={h100:{name:'NVIDIA H100 SXM',mem:80,bw:3.35,bf:989,fp:1979,max:700,source:'https://www.nvidia.com/en-us/data-center/h100/'},h200:{name:'NVIDIA H200 SXM',mem:141,bw:4.8,bf:989,fp:1979,max:700,source:'https://www.nvidia.com/en-us/data-center/h200/'},mi300:{name:'AMD MI300X OAM',mem:192,bw:5.3,bf:1307.4,fp:2614.9,max:750,source:'https://www.amd.com/en/products/accelerators/instinct/mi300/mi300x.html'}};
+const MODELS={m8:{name:'Dense 8B · GQA',L:32,d:4096,f:14336,h:32,kv:8,v:128256,maxContext:131072,source:'https://huggingface.co/meta-llama/Llama-3.1-8B'},m70:{name:'Dense 70B · GQA',L:80,d:8192,f:28672,h:64,kv:8,v:128256,maxContext:131072,source:'https://huggingface.co/meta-llama/Llama-3.1-70B'}};
+// Each SKU supplies dense TFLOP/s under its supported format keys.
+// Missing or nonpositive peaks cannot be used for that precision.
+const formats = {
+  bf: {name:'BF16', bytes:2},
+  fp: {name:'FP8', bytes:1}
+};
+function supportsPrecision(hardware, precision) {
+  return typeof precision==='string' && Object.hasOwn(formats,precision) &&
+    Object.hasOwn(hardware,precision) && Number.isFinite(hardware[precision]) && hardware[precision]>0;
+}
+const defaults = {
+  hw: 'h100', model: 'm8', phase: 'decode', precision: 'bf', kvBytes: 2,
+  batch: 16, context: 4096, math: 65, mem: 75, watts: 600, host: 150,
+  pue: 1.2, mw: 10, reserve: 10, electricity: 0.12, rental: 3
+};
+
+function cacheBytes(layers, batch, context, kvHeads, headWidth, elementBytes) {
+  return 2 * layers * batch * context * kvHeads * headWidth * elementBytes;
+}
+
+function evaluateStep(input) {
+  // Older saved scenarios predate the two optional price assumptions.
+  const c = { electricity: defaults.electricity, rental: defaults.rental, ...input };
+  const h = HW[c.hw];
+  const numeric = ['math', 'mem', 'watts', 'host', 'pue', 'reserve', 'electricity', 'rental'];
+  if (typeof c.hw !== 'string' || typeof c.model !== 'string' || !Object.hasOwn(HW, c.hw) || !Object.hasOwn(MODELS, c.model) ||
+      (!supportsPrecision(h,c.precision) || !supportsPrecision(h,'bf')) || !['decode', 'prefill'].includes(c.phase) ||
+      ![1, 2].includes(c.kvBytes) || !Number.isSafeInteger(c.batch) || c.batch < 1 ||
+      !Number.isSafeInteger(c.context) || c.context < 1 || !numeric.every(key => Number.isFinite(c[key])) ||
+      c.math <= 0 || c.math > 100 || c.mem <= 0 || c.mem > 100 || c.watts <= 0 || c.watts > h.max ||
+      c.host < 0 || c.pue < 1 || c.reserve < 0 || c.reserve >= 100 ||
+      c.electricity < 0 || c.rental < 0) throw Error('Enter a valid value in each configuration field.');
+
+  const m = architecture(c);
+  const weightPrecision = c.weightPrecision === undefined ? c.precision : c.weightPrecision;
+  if (!supportsPrecision(h, weightPrecision)) throw Error('Choose a supported weight precision.');
+  const { batch: B, context: S } = c;
+  const { d: D, L, f: F, v: V, h: H } = m;
+  const head = m.head, Q = H*head, K = m.kv*head, w = formats[weightPrecision].bytes;
+  const prefill = c.phase === 'prefill', n = prefill ? B*S : B;
+  const pairs = B * (prefill ? S*(S+1)/2 : S);
+  const parameters = {embedding:D*V, vocabulary:D*V, query:L*D*Q, key:L*D*K, value:L*D*K,
+    output:L*Q*D, mlp:3*L*D*F, normalization:(2*L+1)*D};
+  const params = Object.values(parameters).reduce((sum, count) => sum+count, 0);
+  const weightResident = params*w, kvResident = cacheBytes(L,B,S,m.kv,head,c.kvBytes);
+  const peak = h[c.precision]*1e12, bw = h.bw*1e12;
+  function op(id, name, shape, flopFormula, byteFormula, flops, bytes, precision = c.precision) {
+    const p = h[precision]*1e12;
+    const tc = flops/(p*c.math/100), tm = bytes/(bw*c.mem/100);
+    return { id, name, shape, flopFormula, byteFormula, flops, bytes, precision, peak: p, tc, tm, ideal: Math.max(flops/p, bytes/bw) };
+  }
+  const a = 2;
+  const ops = [
+    op('qkv', 'Attention inputs (Q, K, V projections)', `[${n}, ${D}] × [${D}, ${Q+2*K}] · ${L} layers`,
+      '2nL(DQ + 2DK)', 'L[(DQ + 2DK)w + n(D + Q + 2K)a]',
+      2*n*(D*Q+2*D*K)*L, ((D*Q+2*D*K)*w+n*(D+Q+2*K)*a)*L),
+    op('attention', 'Compare and combine tokens (attention)', `Q [${B}, ${H}, ${prefill?S:1}, ${head}] · K,V each [${B}, ${m.kv}, ${S}, ${head}] · ${L} layers`,
+      '4QPL', prefill ? 'Ln[2Qa + 2K(a + k)], P = BS(S+1)/2' : 'L[2BSKk + 2BKk + 2nQa], P = BS',
+      4*Q*pairs*L, (prefill ? n*(2*Q*a+2*K*(a+c.kvBytes)) :
+        2*B*S*K*c.kvBytes+2*B*K*c.kvBytes+n*2*Q*a)*L, 'bf'),
+    op('output', 'Combine attention heads (output projection)', `[${n}, ${Q}] × [${Q}, ${D}] · ${L} layers`,
+      '2nQDL', 'L[QDw + n(Q+D)a]',
+      2*n*Q*D*L, (Q*D*w+n*(Q+D)*a)*L),
+    op('ffn', 'Feed-forward layers (SwiGLU)', `Gate and up [${n}, ${D}] × [${D}, ${F}] · down [${n}, ${F}] × [${F}, ${D}] · ${L} layers`,
+      '6nDFL', 'L[3DFw + n(2D + 5F)a]',
+      6*n*D*F*L, (3*D*F*w+n*(2*D+5*F)*a)*L),
+    op('vocab', 'Score possible next tokens (vocabulary projection)', `[${B}, ${D}] × [${D}, ${V}]`,
+      '2BDV', 'DVw + B(D + V)a',
+      2*B*D*V, D*V*w+B*(D+V)*a)
+  ];
+  const sum = f => ops.reduce((total, group) => total + f(group), 0);
+  const duration = o => Math.max(o.tc, o.tm);
+  const time = sum(duration), ideal = sum(o => o.ideal), bytes = sum(o => o.bytes), flops = sum(o => o.flops);
+  const usable = h.mem*1e9*(1-c.reserve/100), fits = weightResident+kvResident <= usable;
+  const rate = fits ? n/time : null, server = c.watts+c.host, power = server*c.pue;
+  const energy = fits ? rate/power : null;
+  const outputJoules = fits && !prefill ? power/rate : null;
+  const outputKwh = outputJoules === null ? null : outputJoules/3.6;
+  const big = ops.reduce((x,y) => duration(x)>duration(y) ? x : y);
+  return { h,m,ops,params,weightResident,kvResident,usable,fits,rate,server,power,parameters,
+    time,ideal,flops,bytes,ai:flops/bytes,energy,peak,bw,
+    kind:prefill?'input':'output',bottleneck:big.name+' · '+(big.tm>big.tc?'memory':'compute'),
+    outputJoules,outputKwh,perKw:fits?1000*energy:null,
+    electricityCost:outputKwh===null?null:outputKwh*c.electricity,
+    rentalCost:outputJoules===null?null:c.rental*1e6/(3600*rate) };
+}
+
+const architectureLimits = {L:256, d:32768, f:131072, h:256, kv:256, head:512, v:262144};
+function architecture(config) {
+  const preset = MODELS[config.model];
+  const model = {...preset, head:preset.d/preset.h};
+  const custom = config.arch === undefined ? {} : config.arch;
+  if (!custom || typeof custom !== 'object' || Array.isArray(custom) ||
+      Object.keys(custom).some(key=>!Object.hasOwn(architectureLimits,key))) throw Error('Invalid architecture.');
+  for (const [key, max] of Object.entries(architectureLimits)) {
+    if (Object.hasOwn(custom,key)) model[key] = custom[key];
+    if (!Number.isInteger(model[key]) || model[key]<1 || model[key]>max)
+      throw Error('Architecture dimensions must be whole numbers within their displayed limits.');
+  }
+  if (model.h % model.kv !== 0) throw Error('Query heads must divide evenly into groups of key/value heads.');
+  return model;
+}
+const requestDefaults = {
+  hw:defaults.hw, model:defaults.model, precision:defaults.precision, weightPrecision:'bf', kvBytes:2,
+  batch:4, prompt:512, output:128, math:defaults.math, mem:defaults.mem, reserve:defaults.reserve,
+  watts:defaults.watts, host:defaults.host, pue:defaults.pue, electricity:defaults.electricity, rental:defaults.rental
+};
+function workspaceBytes(step, batch, positions) {
+  const {d, f, h, head, kv, v} = step.m;
+  // One unfused gated MLP or a streamed attention block, plus a residual.
+  // Only the last position projects to vocabulary. Two-byte intermediates.
+  return 2*batch*Math.max(positions*(d+2*f), positions*(d+(h+2*kv)*head), d+v);
+}
+function evaluateRequest(c) {
+  for (const [key,limit] of [['batch',256],['prompt',131072],['output',8192]]) {
+    if (!Number.isInteger(c[key]) || c[key]<1 || c[key]>limit)
+      throw Error('Enter a whole '+key+' value between 1 and '+limit+'.');
+  }
+  const limits = {math:[1,100],mem:[1,100],watts:[1,HW[c.hw]?.max],host:[0,10000],
+    pue:[1,5],reserve:[0,99],rental:[0,10000],electricity:[0,100]};
+  for (const [key,[min,max]] of Object.entries(limits)) {
+    if (!Number.isFinite(c[key]) || c[key]<min || c[key]>max) throw Error('Enter a valid '+key+' assumption.');
+  }
+  const steps = c.output-1;
+  const prefill = evaluateStep({...c,phase:'prefill',context:c.prompt});
+  const finalContext = c.prompt+steps;
+  const decode = steps ? evaluateStep({...c,phase:'decode',context:finalContext}) : null;
+  function memory(step, positions) {
+    const weights = step.weightResident, cache = step.kvResident;
+    const activations = workspaceBytes(step,c.batch,positions);
+    const capacity = step.h.mem*1e9, reserve = capacity*c.reserve/100;
+    const used = weights+cache+activations+reserve;
+    return {weights,cache,activations,reserve,capacity,used,remaining:capacity-used};
+  }
+  const promptMemory = memory(prefill,c.prompt);
+  const finalMemory = decode && memory(decode,1);
+  const peakInDecode = finalMemory && finalMemory.used>promptMemory.used;
+  const peakMemory = peakInDecode ? finalMemory : promptMemory;
+  const fits = peakMemory.remaining>=0;
+  const result = {fits,prefill,decode,finalContext,peakMemory,peakPhase:peakInDecode?'decode':'prefill',
+    finalCache:(decode||prefill).kvResident, performance:null};
+  if (!fits) return result;
+
+  // Attribute each group's elapsed time to its limiting resource. Split exact ties.
+  const arithmeticTime = (tc,tm) => tc>tm ? tc : tc===tm ? tc/2 : 0;
+  const promptArithmetic = prefill.ops.reduce((sum,op)=>sum+arithmeticTime(op.tc,op.tm),0);
+  let decodeArithmetic = 0, weightTransferSeconds = 0;
+  let decodeSeconds = 0;
+  if (steps) {
+    // Only attention varies with context. Both of its candidate times are affine
+    // in attended positions. Take the maximum at EACH step, including ridge crossings.
+    const first = evaluateStep({...c,phase:'decode',context:c.prompt+1});
+    const a = first.ops.find(op=>op.id==='attention'), z = decode.ops.find(op=>op.id==='attention');
+    decodeSeconds = steps * first.ops.filter(op=>op.id!=='attention').reduce((t,op)=>t+Math.max(op.tc,op.tm),0);
+    const counts=first.parameters;
+    const matrixWeights={qkv:counts.query+counts.key+counts.value,output:counts.output,ffn:counts.mlp,vocab:counts.vocabulary};
+    const bytesPerWeight=formats[c.weightPrecision ?? c.precision].bytes;
+    for (const op of first.ops.filter(group=>group.id!=='attention')) {
+      decodeArithmetic += steps*arithmeticTime(op.tc,op.tm);
+      if (op.tm>op.tc) weightTransferSeconds += steps*matrixWeights[op.id]*bytesPerWeight/(first.bw*c.mem/100);
+    }
+    for (let i=0;i<steps;i++) {
+      const fraction = steps===1 ? 0 : i/(steps-1);
+      const tc=a.tc+(z.tc-a.tc)*fraction, tm=a.tm+(z.tm-a.tm)*fraction;
+      decodeSeconds += Math.max(tc,tm);
+      decodeArithmetic += arithmeticTime(tc,tm);
+    }
+  }
+  const seconds = prefill.time+decodeSeconds, tokens = c.batch*c.output;
+  const joules = prefill.power*seconds, perMillion = 1e6/tokens;
+  result.phaseWork = {promptArithmetic,decodeArithmetic,weightTransferSeconds};
+  result.performance = {seconds,decodeSeconds,ttft:prefill.time,tpot:steps ? decodeSeconds/steps : null,
+    generationRate:steps ? steps/decodeSeconds : null,throughput:tokens/seconds,qps:c.batch/seconds,
+    joules,tokensPerJoule:tokens/joules,tokensPerKwh:tokens/joules*3.6e6,
+    kwhPerMillion:joules/3.6e6*perMillion,electricityCost:joules/3.6e6*c.electricity*perMillion,
+    rentalCost:seconds/3600*c.rental*perMillion};
+  return result;
+}
+
+
+// NVIDIA NIM 1.8.0, Llama 3.1 8B Instruct, one concurrent request, TP1.
+// Source and comparison boundaries are recorded in SOURCES.md.
+const benchmarkCases = [
+  {hw:'h100', precision:'bf', prompt:1000, output:1000, measuredMs:6.52},
+  {hw:'h200', precision:'bf', prompt:1000, output:1000, measuredMs:7.11},
+  {hw:'h100', precision:'fp', prompt:200, output:200, measuredMs:4.63},
+  {hw:'h100', precision:'fp', prompt:500, output:2000, measuredMs:4.56},
+  {hw:'h100', precision:'fp', prompt:1000, output:1000, measuredMs:4.53},
+  {hw:'h100', precision:'fp', prompt:5000, output:500, measuredMs:4.62},
+  {hw:'h100', precision:'fp', prompt:20000, output:2000, measuredMs:5.06},
+  {hw:'h200', precision:'fp', prompt:200, output:200, measuredMs:4.35},
+  {hw:'h200', precision:'fp', prompt:500, output:2000, measuredMs:4.25},
+  {hw:'h200', precision:'fp', prompt:1000, output:1000, measuredMs:4.24},
+  {hw:'h200', precision:'fp', prompt:5000, output:500, measuredMs:4.36},
+  {hw:'h200', precision:'fp', prompt:20000, output:2000, measuredMs:4.65}
+];
+
+const benchmarkSettings = {phase:'decode', model:'m8', batch:1, kvBytes:2, math:65, mem:75, reserve:10};
+
+function compareBenchmark(row, evaluateStep, baseline) {
+  if (!Number.isInteger(row.output) || row.output < 2 || !(row.measuredMs > 0) || !Number.isFinite(row.measuredMs)) {
+    throw RangeError('ITL comparison requires multiple output tokens and a finite positive measurement');
+  }
+  const config = {...baseline, ...benchmarkSettings, hw:row.hw, precision:row.precision};
+  let seconds = 0;
+  for (let generated = 1; generated < row.output; generated++) {
+    const step = evaluateStep({...config, context:row.prompt+generated});
+    if (!step.fits) throw Error('Benchmark workload exceeds usable memory');
+    seconds += step.time;
+  }
+  const estimatedMs = 1000*seconds/(row.output-1);
+  const differenceMs = estimatedMs-row.measuredMs;
+  return {estimatedMs, differenceMs, signedRelativeErrorPct:100*differenceMs/row.measuredMs};
+}
+
+
+const $ = id => document.getElementById(id);
+function fmt(n, digits=2) {
+  if(n==null) return '—';
+  if(n!==0 && Math.abs(n)<0.5*10**(-digits)) return n.toExponential(2);
+  return n.toLocaleString('en-US',{maximumFractionDigits:digits});
+}
+const ms = seconds => seconds==null ? '—' : fmt(seconds*1000,seconds<0.001?4:2)+' ms';
+function gb(bytes) {
+  if (bytes>0 && bytes<1e6) return fmt(bytes)+' bytes';
+  if (bytes>=1e6 && bytes<1e8) return fmt(bytes/1e6,2)+' MB';
+  return fmt(bytes/1e9,3)+' GB';
+}
+const money = n => '$'+fmt(n,5);
+const cell = (label,value) => '<div><small>'+label+'</small><b>'+value+'</b></div>';
+const formatOptions = Object.entries(formats).map(([id,f])=>[id,f.name]);
+const fields = {};
+const explanations={
+  batch:['Batch size',['One batch runs equal-length requests together on a single GPU.','A weight read can serve several requests. Each request still needs its own saved attention data.']],
+  weightPrecision:['Weight storage',['Weights are the numbers learned by the model. BF16 stores two bytes per weight and FP8 stores one.','Changing storage changes memory use and transfer time. Arithmetic precision is a separate choice.']],
+  mem:['Memory bandwidth efficiency',['Published bandwidth is a hardware ceiling. This setting is the share of that ceiling you expect to sustain.','Transfer time = estimated bytes moved ÷ effective bytes per second.']],
+  context:['Cached context',['The prompt produces the first output. Each later step saves one more position.','Longest cached context = prompt tokens + answer tokens − 1 per request.']],
+  rates:['Reading the rates',['Time per later token averages the intervals after the first output. One user’s streaming speed is its reciprocal.','Batch output divides all generated tokens by the complete batch duration, including reading the prompt.','Queries per second (QPS) divides completed requests by batch duration, assuming identical batches run back to back.']],
+  baseline:['Published-limit estimate',['The calculator runs this same request with both arithmetic and memory bandwidth at 100% of the published dense ceilings.','Share of baseline speed = ideal modeled time ÷ current modeled time. Both use the same traffic and overlap assumptions.','The gain line tries doubling the batch, changing storage or arithmetic precision, narrowing the cache and switching GPUs. Gains compare batch throughput to one decimal place. Quality and kernel support can change with precision.']]
+};
+function infoButton(key) {
+  return '<button type="button" class="info" data-explain="'+key+'" aria-haspopup="dialog" aria-label="Explain '+explanations[key][0]+'">ⓘ</button>';
+}
+document.addEventListener('click',event=>{
+  const trigger=event.target.closest('[data-explain]');
+  if(!trigger) return;
+  const [title,items]=explanations[trigger.dataset.explain];
+  $('helpTitle').textContent=title;
+  $('helpItems').replaceChildren(...items.map(item=>{
+    const li=document.createElement('li');li.textContent=item;return li;
+  }));
+  $('helpDialog').showModal();
+});
+function field(parent,id,label,hint,options) {
+  const box=document.createElement('div');
+  box.className='field';
+  box.innerHTML='<div class="field-title"><label for="'+id+'">'+label+'</label>'+(Object.hasOwn(explanations,id)?infoButton(id):'')+'</div>';
+  const select=Array.isArray(options[0]);
+  const input=document.createElement(select?'select':'input');
+  input.id=id;
+  input.setAttribute('aria-describedby',id+'Hint');
+  if(select) for(const [key,name] of options) input.add(new Option(name,key));
+  else {
+    input.type='number';
+    [input.min,input.max,input.step]=options;
+  }
+  const help=document.createElement('small');
+  help.className='hint'; help.id=id+'Hint'; help.textContent=hint;
+  box.append(input,help);
+  $(parent).append(box);
+  fields[id]=input;
+}
+field('basics','hw','Graphics processor (GPU)','One accelerator, using the specifications for this variant.',Object.entries(HW).map(([id,h])=>[id,h.name]));
+field('basics','model','Model preset','Choosing a preset restores its original dimensions.',Object.entries(MODELS).map(([id])=>[id,id==='m8'?'Llama 3.1 · 8B parameters':'Llama 3.1 · 70B parameters']));
+field('workload','batch','Batch size · requests','Requests processed together can share a weight read.',[1,256,1]);
+$('workload').insertAdjacentHTML('beforeend','<input id="batchSlider" type="range" min="1" max="256" value="4" aria-label="Adjust requests in the batch">');
+$('batchSlider').oninput=event=>{fields.batch.value=$('batchSlider').value;change(event)};
+$('workload').insertAdjacentHTML('beforeend','<div class="row" id="lengths"></div>');
+field('lengths','prompt','Prompt · tokens','Input per request. A token is a piece of text.',[1,131072,1]);
+field('lengths','output','Answer · tokens','Assumed answer length. Real answers vary, so pick a typical one.',[1,8192,1]);
+$('workload').insertAdjacentHTML('beforeend','<p class="hint"><span id="contextReading"></span> '+infoButton('context')+'</p>');
+$('basics').insertAdjacentHTML('beforeend','<details><summary>GPU specifications</summary><div id="spec"></div></details>');
+const archNames={L:['Layers','Repeated Transformer blocks.'],d:['Model width','Features per token in the residual stream.'],f:['Feed-forward width (MLP)','Hidden features in the gated feed-forward layer.'],
+  h:['Query heads','Parallel attention queries per layer.'],kv:['Key/value heads','Cache groups shared by query heads.'],head:['Head width','Features per attention head.'],v:['Vocabulary size','Number of distinct token IDs.']};
+field('architecture','attention','Attention layout','Choose how query heads share keys and values.',[['mha','Multi-head (MHA)'],['gqa','Grouped-query (GQA)'],['mqa','Multi-query (MQA)']]);
+for(const [id,[label,hint]] of Object.entries(archNames)) field('architecture',id,label,hint,[1,architectureLimits[id],1]);
+$('architecture').insertAdjacentHTML('beforeend','<p id="modelSource" class="hint"></p><button id="restoreModel">Restore preset dimensions</button>');
+$('restoreModel').onclick=change;
+field('precisionSettings','weightPrecision','Weight storage','Bytes per trained parameter. FP8 uses one byte, BF16 uses two.',formatOptions);
+field('precisionSettings','precision','Matrix compute precision','Selects the dense arithmetic ceiling. Attention uses BF16.',formatOptions);
+field('precisionSettings','kvBytes','Key/value cache storage','Bytes per saved key or value element.',[[2,'2 bytes · 16-bit'],[1,'1 byte · 8-bit']]);
+field('precisionSettings','math','Compute efficiency · %','Assumed fraction of the dense peak rate.',[1,100,'any']);
+field('precisionSettings','mem','Memory bandwidth efficiency · %','Assumed fraction of peak data transfer speed.',[1,100,'any']);
+field('precisionSettings','reserve','Runtime reserve · % of memory','Headroom for the allocator and other runtime buffers.',[0,99,'any']);
+field('prices','watts','Operating GPU power · W','Assumed average draw during both phases.',[1,750,'any']);
+$('wattsHint').insertAdjacentHTML('afterend','<small id="powerAdjustment" role="status"></small>');
+fields.watts.setAttribute('aria-describedby','wattsHint powerAdjustment');
+field('prices','host','Allocated server overhead · W','CPU, memory and other server power assigned to this GPU.',[0,10000,'any']);
+field('prices','pue','Facility power multiplier (PUE)','Includes cooling and power delivery. A value of 1 adds no overhead.',[1,5,'any']);
+field('prices','electricity','Electricity price · USD/kWh','Illustrative facility electricity tariff.',[0,100,'any']);
+$('electricityHint').innerHTML='Starting value between the 2025 U.S. industrial (8.62¢) and commercial (13.41¢) averages from the <a href="https://www.eia.gov/EnergyExplained/electricity/prices-and-factors-affecting-prices.php">EIA</a>.';
+field('prices','rental','All-in GPU rental · USD/hour','Hourly price for the single-GPU allocation, including electricity.',[0,10000,'any']);
+
+let phase='decode', pinned=null, current=null;
+function read() {
+  const c={...requestDefaults,arch:{}};
+  for(const [key,input] of Object.entries(fields)) {
+    if(!input.value || !input.validity.valid) throw Error('Check '+input.labels[0].textContent+' ('+input.min+'–'+input.max+').');
+    const v=input.type==='number'||key==='kvBytes' ? Number(input.value) : input.value;
+    if(Object.hasOwn(archNames,key)) c.arch[key]=v;
+    else if(key!=='attention') c[key]=v;
+  }
+  if($('attention').value==='gqa' && (c.arch.kv<=1 || c.arch.kv>=c.arch.h))
+    throw Error('Grouped-query attention needs more than one key/value head and fewer key/value heads than query heads.');
+  return c;
+}
+function setArch(model) {
+  for(const key of Object.keys(archNames)) $(key).value=model[key];
+  $('attention').value=model.kv===1?'mqa':model.kv===model.h?'mha':'gqa';
+  $('kv').disabled=$('attention').value!=='gqa';
+}
+function apply(c) {
+  $('powerAdjustment').textContent='';
+  for(const key of Object.keys(fields)) if(Object.hasOwn(c,key)) $(key).value=c[key];
+  $('watts').max=HW[c.hw].max;
+  setArch(architecture(c));
+}
+function spec(c) {
+  const h=HW[c.hw];
+  $('wattsHint').textContent='Assumed average draw. Rated maximum '+h.max+' W.';
+  $('spec').innerHTML='<p class="hint">'+h.mem+' GB high-bandwidth memory · '+h.bw+' TB/s peak bandwidth. Dense peaks of '+fmt(h.bf)+' BF16 and '+fmt(h.fp)+' FP8 trillion operations/s. Maximum rated power '+h.max+' W. Structured-sparsity rates are excluded.</p><a href="'+h.source+'">Official specifications ↗</a>';
+  $('modelSource').innerHTML='Baseline dimensions from the <a href="'+MODELS[c.model].source+'">public model configuration</a>. Edited dimensions describe a hypothetical model.';
+}
+function bar(label,value,max,display,color) {
+  const width=max>0?100*value/max:0;
+  return '<div class="bar-label"><span>'+label+'</span><b>'+display+'</b></div><div class="compare-bar" aria-hidden="true"><i style="width:'+width+'%;background:'+color+'"></i></div>';
+}
+function track(items,total) {
+  return '<div class="track" aria-hidden="true">'+items.map(([name,value,style])=>'<i class="sw-'+style+'" style="width:'+100*value/total+'%"></i>').join('')+'</div>';
+}
+function key(name,style) {return '<span class="key sw-'+style+'" aria-hidden="true"></span>'+name}
+function memory(r) {
+  const m=r.peakMemory;
+  const items=[['Weights',m.weights,'weight'],['Key/value cache',m.cache,'cache'],['Live buffers',m.activations,'activation'],['Runtime reserve',m.reserve,'reserve'],['Free',Math.max(0,m.remaining),'free']];
+  let chart=track(items,Math.max(m.used,m.capacity));
+  if(m.used>m.capacity) {
+    chart='<div class="capacity-chart" style="--capacity:'+100*m.capacity/m.used+'%">'+chart+'<small>'+gb(m.capacity)+' capacity</small></div>';
+  }
+  $('memory').innerHTML='<h2>What fits in memory?</h2><p><b>'+gb(m.used)+'</b> required of '+gb(m.capacity)+' at peak, while '+phaseName(r.peakPhase)+'.</p>'+
+    chart+'<div class="memory-list">'+items.map(([n,v,s])=>'<span>'+key(n,s)+' '+gb(v)+'</span>').join('')+'</div>'+
+    '<details><summary>Why memory changes</summary><p>Weights are shared by every request. Each cached position adds a key and a value for every layer, request and key/value head. Each new token reads the growing cache, so longer context can also slow the next token. Longer prompts need larger temporary buffers. The chart shows the phase with the largest combined footprint.</p><p>At the final cached position ('+fmt(r.finalContext)+' tokens per request), the cache occupies '+gb(r.finalCache)+'. The last generated token is returned without being fed back.</p></details>';
+}
+function contextNote(config,positions) {
+  const limit=MODELS[config.model].maxContext;
+  return positions>limit?'This exceeds the reference preset’s '+fmt(limit)+'-token context window. The estimate is hypothetical.':'';
+}
+function phaseName(phase) {
+  return phase==='prefill'?'reading the prompt':'generating the answer';
+}
+function limitLabel(arithmetic, total) {
+  if (Math.abs(2*arithmetic-total)<total*1e-10) return 'balanced arithmetic and transfer';
+  return arithmetic>total/2?'limited by arithmetic':'limited by memory transfer';
+}
+function alternatives(c,r) {
+  const options=[
+    ['Batch '+c.batch+' → '+c.batch*2,'batch',c.batch*2],
+    ['FP8 weight storage','weightPrecision','fp'],['FP8 arithmetic','precision','fp'],
+    ['8-bit cache','kvBytes',1],...Object.entries(HW).map(([id,h])=>[h.name,'hw',id])
+  ];
+  const rows=[];
+  for(const [label,key,next] of options) {
+    if(c[key]===next || (key==='batch' && next>256) || (key==='hw' && c.watts>HW[next].max)) continue;
+    const trial=evaluateRequest({...c,[key]:next});
+    if(trial.fits) rows.push({key,label,ttft:trial.performance.ttft,gain:r.fits?100*(trial.performance.throughput/r.performance.throughput-1):null});
+  }
+  return rows;
+}
+// Compare at the displayed precision so equal tenth-percent gains share a rank.
+function bestChange(rows,performance) {
+  const best=Math.max(0,...rows.map(row=>Number(row.gain.toFixed(1))));
+  if(!best) return 'None of the tested single changes improves batch throughput at this precision.';
+  const winners=rows.filter(row=>Number(row.gain.toFixed(1))===best);
+  const batch=winners.find(row=>row.key==='batch');
+  const tradeoff=batch?' With the bigger batch, the first-token wait goes from '+ms(performance.ttft)+' to '+ms(batch.ttft)+'.':'';
+  return 'Biggest batch throughput gain: '+winners.map(row=>row.label).join(' or ')+' (+'+best.toFixed(1)+'%).'+tradeoff;
+}
+function memoryWarning(c,r,rows) {
+  const m=r.peakMemory;
+  const reserveHelps=c.reserve>requestDefaults.reserve && evaluateRequest({...c,reserve:requestDefaults.reserve}).fits;
+  const reserveAdvice=reserveHelps?'Lower the runtime reserve to '+requestDefaults.reserve+'%. ':'';
+  const alternatives=rows.map(row=>row.label).join(' or ');
+  let cause;
+  if(m.weights>m.capacity) {
+    cause='The model’s weights alone need '+gb(m.weights)+' and this GPU has '+gb(m.capacity)+'.';
+  } else if(m.weights+m.reserve>m.capacity) {
+    cause='The weights need '+gb(m.weights)+' and the runtime reserve needs '+gb(m.reserve)+' on a GPU with '+gb(m.capacity)+'.';
+  } else {
+    const minimum=evaluateRequest({...c,batch:1,prompt:1,output:1});
+    if(minimum.fits) {
+      const length=r.peakPhase==='prefill'?'prompt':'prompt or answer';
+      const warning='This batch needs '+gb(-m.remaining)+' more than the GPU has while '+phaseName(r.peakPhase)+'. '+reserveAdvice+'Reduce the batch size, shorten the '+length+', or choose a GPU with more memory.';
+      if(rows.length) return warning+' Tested changes that make this setup fit: '+alternatives+'.';
+      return reserveHelps?warning:warning+' This setup does not fit; none of the tested single changes makes it fit.';
+    }
+    cause='Even one request with a one-token prompt and answer exceeds memory by '+gb(-minimum.peakMemory.remaining)+', including the cache, live buffers and runtime reserve.';
+  }
+  let advice=rows.length?'Try '+alternatives+', or a smaller model.':'Choose a smaller model or a GPU with more usable memory.';
+  if(reserveHelps) advice=reserveAdvice.trimEnd()+(rows.length?' Other tested changes that fit: '+alternatives+'.':'');
+  return cause+' Batch size and prompt length cannot fix that. '+advice+' A speed comparison requires a setup that fits.';
+}
+
+function latency(c,r,rows) {
+  const p=r.performance;
+  const note=contextNote(c,r.finalContext);
+  const work=r.phaseWork, ideal=evaluateRequest({...c,math:100,mem:100}).performance;
+  const userSpeed=p.generationRate===null?'Not applicable for a one-token answer':fmt(p.generationRate)+' tok/s';
+  const mean=p.tpot===null?'Not applicable for a one-token answer':ms(p.tpot);
+  const promptLimit=limitLabel(work.promptArithmetic,p.ttft);
+  const generation=p.tpot===null?'':`<span>${key('Generating the answer','decode')} · ${ms(p.decodeSeconds)} for ${fmt(c.output-1)} later ${c.output===2?'token':'tokens'} · ${limitLabel(work.decodeArithmetic,p.decodeSeconds)}</span>`;
+  const lesson=work.promptArithmetic>p.ttft/2 && work.weightTransferSeconds>p.decodeSeconds/2
+    ? '<p class="lesson">Reading the prompt is limited by arithmetic, so a larger batch adds work. Generating the answer is limited by moving weights through memory once per step, shared across the batch.</p>' : '';
+  $('latency').innerHTML=`<h2>Request timeline</h2><small>Mathematical estimates · Updates as you change settings · ${c.batch} ${c.batch===1?'request':'requests'} in one batch</small>
+    ${note?'<p class="lesson">'+note+'</p>':''}
+    <div class="hero-number">${fmt(p.seconds,p.seconds<0.01?5:3)} <span>seconds per request</span></div>
+    ${track([['Prompt',p.ttft,'prompt'],['Answer',p.decodeSeconds,'decode']],p.seconds)}
+    <div class="phase-key"><span>${key('Reading the prompt','prompt')} · ${ms(p.ttft)} to first token · ${promptLimit}</span>${generation}</div>
+    <div class="tiles"><div><small>Time per later token</small><strong>${mean}</strong></div><div><small>One user’s streaming speed</small><strong>${userSpeed}</strong></div><div><small>Batch output, end to end</small><strong>${fmt(p.throughput)} tok/s</strong></div><div><small>Completed requests (QPS) ${infoButton('rates')}</small><strong>${fmt(p.qps,2)} /s</strong></div></div>
+    ${lesson}<div class="insights"><p id="baseline">At the chip’s published limits (100% efficiency), this request would take ${fmt(ideal.seconds,ideal.seconds<0.01?5:3)} s. Your settings reach ${(100*ideal.seconds/p.seconds).toFixed(1)}% of that speed. ${infoButton('baseline')}</p><p id="bestChange">${bestChange(rows,p)}</p></div>`;
+}
+function energy(c,r) {
+  const p=r.performance, power=r.prefill.power;
+  $('economics').innerHTML='<h2>Energy and cost</h2><p>At <b>'+fmt(power)+' W</b> for the facility, the whole batch consumes <b>'+fmt(p.joules)+' joules</b>, including reading the prompt.</p>'+
+    '<div class="readings">'+cell('Generated tokens / joule',fmt(p.tokensPerJoule,4))+cell('Generated tokens / kWh',fmt(p.tokensPerKwh,0))+cell('kWh / million outputs',fmt(p.kwhPerMillion,4))+'</div><h3>Cost per million generated tokens</h3>'+
+    bar('Electricity only',p.electricityCost,Math.max(p.electricityCost,p.rentalCost),money(p.electricityCost),'var(--green)')+
+    bar('All-in rental',p.rentalCost,Math.max(p.electricityCost,p.rentalCost),money(p.rentalCost),'var(--gold)')+
+    '<details><summary>Follow the energy calculation</summary><p>('+fmt(c.watts)+' W GPU + '+fmt(c.host)+' W server allocation) × '+fmt(c.pue)+' PUE = '+fmt(power)+' facility watts. Multiply by the batch duration for joules. One kWh is 3.6 million joules.</p><p>Scale the batch electricity bill or its hourly rental charge to one million output tokens. These are two ways to price the same run. Adding them would count electricity twice. Changing the assumed operating watts changes only energy accounting in this model.</p></details>';
+}
+function roofline(c,step,op) {
+  const peak=op.peak/1e12, bw=step.bw/1e12, effectivePeak=peak*c.math/100, effectiveBw=bw*c.mem/100;
+  const intensity=op.flops/op.bytes, rate=op.flops/Math.max(op.tc,op.tm)/1e12;
+  const ridge=effectivePeak/effectiveBw, ceiling=Math.min(peak,bw*intensity);
+  const low=Math.floor(Math.log10(Math.min(1,intensity,ridge,peak/bw)));
+  const high=Math.ceil(Math.log10(Math.max(1000,intensity,ridge,peak/bw)));
+  const ymin=Math.floor(Math.log10(Math.min(effectiveBw*10**low,rate,1)));
+  const ymax=Math.ceil(Math.log10(peak));
+  const chartWidth=window.matchMedia('(max-width:650px)').matches?355:495;
+  const right=chartWidth-28;
+  const x=n=>62+(right-62)*(Math.log10(n)-low)/(high-low);
+  const y=n=>166-145*(Math.log10(n)-ymin)/(ymax-ymin);
+  function line(p,b) {
+    return 'M62 '+y(b*10**low)+' L'+x(p/b)+' '+y(p)+' H'+right;
+  }
+  let ticks='';
+  for(let i=low;i<=high;i++) ticks+='<text x="'+x(10**i)+'" y="184" text-anchor="middle">'+fmt(10**i,4)+'</text>';
+  for(let i=ymin;i<=ymax;i++) ticks+='<path d="M62 '+y(10**i)+' H'+right+'" stroke="#d4dbd6"/><text x="57" y="'+(y(10**i)+4)+'" text-anchor="end">'+fmt(10**i,5)+'</text>';
+  $('roof').innerHTML='<svg viewBox="0 0 '+chartWidth+' 211" class="chart" role="img" aria-label="Roofline chart for '+op.name+' on logarithmic axes"><g font-size="11" fill="#405551">'+ticks+'</g><path d="M62 20 V166 H'+right+'" fill="none" stroke="#66857a"/><path d="'+line(peak,bw)+'" fill="none" stroke="#146557" stroke-width="3"/><path d="'+line(effectivePeak,effectiveBw)+'" fill="none" stroke="#8b5d29" stroke-width="2" stroke-dasharray="6 4"/><circle cx="'+x(intensity)+'" cy="'+y(rate)+'" r="5" fill="#99421f" stroke="white" stroke-width="2"/><g fill="#304641" font-size="12"><text x="'+(right+62)/2+'" y="205" text-anchor="middle">Arithmetic intensity · FLOPs per byte</text><text transform="translate(13 90) rotate(-90)" text-anchor="middle">TFLOP/s</text></g></svg>';
+  $('roofReading').innerHTML='<p class="sub">The solid roof is the dense hardware limit. The dashed roof uses your efficiencies. The dot marks this operation at '+fmt(intensity)+' FLOPs/byte and '+fmt(rate)+' trillion operations/s. The theoretical ceiling here is '+fmt(ceiling)+' TFLOP/s. The ridge moves from '+fmt(peak/bw)+' to '+fmt(ridge)+' FLOPs/byte under the assumed efficiencies.</p>';
+}
+function inspect(c,r) {
+  const inspectingDecode=phase==='decode' && r.decode;
+  const step=inspectingDecode?r.decode:r.prefill;
+  $('decode').disabled=!r.decode;
+  $('decode').setAttribute('aria-pressed',String(Boolean(inspectingDecode)));
+  $('prefill').setAttribute('aria-pressed',String(!inspectingDecode));
+  const select=$('roofOperation');
+  if(!select.options.length) {
+    for(const group of step.ops) select.add(new Option(group.name,group.id));
+    select.value='ffn';
+  }
+  const op=step.ops.find(group=>group.id===select.value), max=Math.max(op.tc,op.tm);
+  const largest=step.ops.reduce((a,b)=>Math.max(a.tc,a.tm)>=Math.max(b.tc,b.tm)?a:b);
+  $('timings').innerHTML='<p class="sub">The largest contributor in this phase is <b>'+largest.name+'</b> at '+ms(Math.max(largest.tc,largest.tm))+' of '+ms(step.time)+'. '+(inspectingDecode?'This is the final token interval. The timeline averages all '+fmt(c.output-1)+' later intervals.':'')+'</p>'+bar('Arithmetic',op.tc,max,ms(op.tc),'var(--green)')+bar('Memory transfer',op.tm,max,ms(op.tm),'var(--gold)')+
+    '<p><b>'+ (op.tm>op.tc?'Moving data takes longer.':op.tc>op.tm?'Arithmetic takes longer.':'Both times are equal.')+'</b> With overlap, this group contributes '+ms(max)+' to the '+(inspectingDecode?'final step of generating the answer':'work of reading the prompt')+'.</p>';
+  roofline(c,step,op);
+  $('opDetails').innerHTML='<p><b>'+op.name+'</b> · '+op.shape+'</p><p>'+fmt(op.flops)+' floating-point operations · '+fmt(op.bytes)+' bytes transferred. FLOPs = '+op.flopFormula+'. Bytes = '+op.byteFormula+'.</p><p class="hint">D = model width, Q = combined query width, K = combined key width, F = MLP width, V = vocabulary, L = layers, n = positions processed, B = batch, S = attended length, P = causal pairs, w/a/k = bytes per weight, activation and cache element.</p><h3>Model parameters</h3><p>'+fmt(step.params)+' total. Separate embedding and vocabulary weights, three SwiGLU matrices, two RMS normalization scales per layer and a final scale. Biases are omitted.</p><div class="readings">'+Object.entries(step.parameters).map(([name,value])=>cell(name,fmt(value))).join('')+'</div>';
+}
+function comparison(c,r) {
+  $('swap').disabled=!pinned;
+  if(pinned) {
+    const a=evaluateRequest(pinned);
+    const rows=[['Peak memory',gb(a.peakMemory.used),gb(r.peakMemory.used)],['Batch output · tok/s',fmt(a.performance?.throughput),fmt(r.performance?.throughput)],['Prompt to first token',ms(a.performance?.ttft),ms(r.performance?.ttft)],['Time per later token',ms(a.performance?.tpot),ms(r.performance?.tpot)],['Request · seconds',fmt(a.performance?.seconds,4),fmt(r.performance?.seconds,4)],['Electricity · USD/million',fmt(a.performance?.electricityCost,5),fmt(r.performance?.electricityCost,5)]];
+    $('comparison').innerHTML='<table><thead><tr><th>Metric</th><th>Pinned</th><th>Current</th></tr></thead><tbody>'+rows.map(([n,x,y])=>'<tr><th>'+n+'</th><td>'+x+'</td><td>'+y+'</td></tr>').join('')+'</tbody></table>';
+  } else $('comparison').textContent='Pin a baseline to compare it with your next change.';
+  const batches=[...new Set([1,c.batch,Math.min(256,c.batch*2)])].sort((a,b)=>a-b);
+  $('sweep').innerHTML='<table><thead><tr><th>Requests</th><th>Output tok/s</th><th>Mean interval</th></tr></thead><tbody>'+batches.map(batch=>{
+    const p=evaluateRequest({...c,batch}).performance;
+    return '<tr><th>'+batch+'</th><td>'+(p?fmt(p.throughput):'Exceeds memory')+'</td><td>'+ms(p?.tpot)+'</td></tr>';
+  }).join('')+'</tbody></table>';
+}
+function draw() {
+  if(fields.batch.validity.valid && fields.batch.value) $('batchSlider').value=fields.batch.value;
+  const openCards=['memory','economics'].filter(id=>$(id).querySelector('details[open]'));
+  const lengthsValid=[fields.prompt,fields.output].every(input=>input.value && input.validity.valid);
+  const positions=fields.prompt.valueAsNumber+fields.output.valueAsNumber-1;
+  const context=lengthsValid?contextNote({model:fields.model.value},positions):'';
+  $('contextReading').textContent=lengthsValid?['Longest cached context: '+fmt(positions)+(positions===1?' token':' tokens'),context].filter(Boolean).join('. '):'Cached context unavailable';
+  spec({hw:$('hw').value,model:$('model').value});
+  let c,r;
+  try { c=read(); r=evaluateRequest(c); }
+  catch(error) {
+    current=null;
+    $('invalid').textContent=error.message;
+    $('invalid').hidden=false;
+    for(const id of ['latency','memory','performance','economics']) $(id).hidden=true;
+    $('comparison').textContent='Correct the inputs to compare configurations.';
+    $('sweep').textContent=''; $('pin').disabled=true; $('swap').disabled=true;
+    $('status').textContent='Invalid configuration.'; $('mobileResult').textContent=error.message; return;
+  }
+  const baseline=architecture({model:c.model});
+  const modified=Object.keys(archNames).some(key=>baseline[key]!==c.arch[key]);
+  $('modelHint').textContent=modified?'Custom dimensions are active. Choose a preset to restore its dimensions.':'Edit the model’s dimensions under Model architecture below.';
+  current=c;
+  $('pin').disabled=false;
+  $('invalid').hidden=r.fits;
+  const rows=alternatives(c,r);
+  if(!r.fits) $('invalid').textContent=memoryWarning(c,r,rows);
+  $('status').textContent=r.fits?'Estimates updated. Batch fits in memory.':'Batch exceeds GPU memory.';
+  $('mobileResult').textContent=r.fits?fmt(r.performance.seconds,3)+' s per request · '+gb(r.peakMemory.used)+' peak':$('invalid').textContent;
+  $('memory').hidden=false; memory(r);
+  for(const id of ['latency','performance','economics']) $(id).hidden=!r.fits;
+  if(r.fits) {latency(c,r,rows); inspect(c,r); energy(c,r);}
+  for(const id of openCards) $(id).querySelector('details').open=true;
+  comparison(c,r);
+}
+function importConfig(value) {
+  const saved=JSON.parse(value);
+  if(!saved || typeof saved!=='object' || Array.isArray(saved)) throw Error('Expected a scenario object.');
+  const legacy=!Object.hasOwn(saved,'prompt') && Object.hasOwn(saved,'context');
+  const allowed=new Set([...Object.keys(legacy?defaults:requestDefaults),'arch']);
+  if(Object.keys(saved).some(key=>!allowed.has(key))) throw Error('Unknown scenario field.');
+  for(const key of ['model','hw','batch','precision','kvBytes']) if(!Object.hasOwn(saved,key)) throw Error('Missing '+key+'.');
+  const c={...requestDefaults};
+  for(const key of [...Object.keys(requestDefaults),'arch']) if(Object.hasOwn(saved,key)) c[key]=saved[key];
+  if(legacy) {
+    if(!['decode','prefill'].includes(saved.phase) || !Number.isSafeInteger(saved.context) || saved.context<1)
+      throw Error('Legacy settings require a phase and a positive context.');
+    const replayDecode=saved.phase==='decode' && saved.context>1;
+    c.prompt=replayDecode?saved.context-1:saved.context;
+    c.output=replayDecode?2:1;
+    c.weightPrecision=c.precision;
+  }
+  else if(!Object.hasOwn(saved,'prompt')||!Object.hasOwn(saved,'output')) throw Error('Missing request lengths.');
+  if(c.arch && Object.keys(c.arch).some(k=>!Object.hasOwn(archNames,k))) throw Error('Unknown architecture dimension.');
+  evaluateRequest(c);
+  const arch=architecture(c);
+  for(const [key,input] of Object.entries(fields)) {
+    if(input.type!=='number') continue;
+    const n=Object.hasOwn(archNames,key)?arch[key]:c[key];
+    const max=key==='watts'?HW[c.hw].max:Number(input.max);
+    if(!Number.isFinite(n)||n<Number(input.min)||n>max) throw Error('Value outside controls: '+key);
+  }
+  return {c,legacyPhase:legacy?saved.phase:null};
+}
+$('basics').insertAdjacentHTML('afterbegin','<p id="mobileSummary"><span id="mobileResult"></span> <a href="#result">View results ↓</a></p>');
+function change(event) {
+  const id=event.target.id;
+  $('powerAdjustment').textContent='';
+  if(id==='model'||id==='restoreModel') setArch(architecture({model:fields.model.value}));
+  if(id==='hw') {
+    fields.watts.max=HW[fields.hw.value].max;
+    if(fields.watts.valueAsNumber>Number(fields.watts.max)) {
+      fields.watts.value=fields.watts.max;
+      $('powerAdjustment').textContent='GPU power lowered to '+fields.watts.max+' W, the rated maximum for this GPU.';
+    }
+  }
+  if(id==='h'||id==='attention') {
+    const layout=fields.attention.value, heads=fields.h.valueAsNumber;
+    fields.kv.disabled=layout!=='gqa';
+    if(layout==='mqa') fields.kv.value=1;
+    else if(layout==='mha') fields.kv.value=fields.h.value;
+    else if(id==='attention' && fields.h.value && fields.h.validity.valid) {
+      let group=Math.floor(heads/2);
+      while(group>1 && heads%group) group--;
+      fields.kv.value=Math.max(2,group);
+    }
+  }
+  draw();
+}
+for(const input of Object.values(fields)) input.addEventListener(input.tagName==='SELECT'?'change':'input',change);
+$('roofOperation').onchange=draw;
+for(const id of ['prefill','decode']) $(id).onclick=()=>{phase=id;draw()};
+$('pin').onclick=()=>{
+  pinned=current;
+  $('viewComparison').hidden=false;
+  $('pin').textContent='Update pinned settings';
+  draw();
+};
+$('viewComparison').onclick=()=>{
+  $('compareSettings').open=true;
+  $('compareSettings').querySelector('summary').focus();
+};
+$('swap').onclick=()=>{const next=pinned;pinned=current;apply(next);draw()};
+$('reset').onclick=()=>{apply(requestDefaults);phase='decode';$('roofOperation').value='ffn';draw()};
+$('save').onclick=()=>{
+  if(!current) {$('saveStatus').textContent='Correct the inputs before exporting.';return;}
+  $('scenario').value=JSON.stringify(current,null,2);$('scenario').select();
+  $('saveStatus').textContent='Settings selected. Copy to save.';
+};
+$('load').onclick=()=>{
+  try {
+    const {c,legacyPhase}=importConfig($('scenario').value);
+    if(legacyPhase) phase=legacyPhase;
+    apply(c);draw();
+    const description=c.output===2?'The final step of generating the answer uses the saved context.':
+      legacyPhase==='decode'?'A context of one permits a prompt-only replay.':'The prompt phase reproduces the saved context.';
+    $('saveStatus').textContent=legacyPhase?'Legacy settings loaded. '+description:'Settings loaded.';
+  }
+  catch(error){$('saveStatus').textContent='Could not load settings. '+error.message;}
+};
+for(const [i,b] of benchmarkCases.entries()) $('bench').add(new Option((b.hw==='h100'?'H100 80 GB':'H200 141 GB')+' (variant not stated) · '+formats[b.precision].name+' · '+b.prompt+' in / '+b.output+' out',i));
+function benchmark() {
+  const b=benchmarkCases[Number($('bench').value)], estimate=compareBenchmark(b,evaluateStep,defaults);
+  $('benchReading').textContent='Published mean interval '+fmt(b.measuredMs)+' ms. Analytical estimate '+fmt(estimate.estimatedMs,3)+' ms ('+fmt(estimate.signedRelativeErrorPct,2)+'%). Board variants and runtime details are incomplete. The BF16 H100/H200 ranking reverses between model and measurement.';
+}
+$('bench').onchange=benchmark;
+window.matchMedia('(max-width:650px)').addEventListener('change',draw);
+apply(requestDefaults);draw();benchmark();
+
+</script></body></html>
